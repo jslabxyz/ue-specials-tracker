@@ -47,7 +47,9 @@ async function fetchMarkdown(url: string): Promise<string> {
   );
 }
 
-function saveRawScrape(url: string, markdown: string): string {
+function saveRawScrape(url: string, markdown: string): string | null {
+  if (process.env.VERCEL) return null;
+
   const dir = path.join(process.cwd(), "data", "scrapes");
   fs.mkdirSync(dir, { recursive: true });
   const slug = url.split("/store/")[1]?.split("/")[0] || "unknown";
