@@ -8,7 +8,9 @@ import type { Promo, ScrapeRun, Store, StoreDetail, StoreWithLatest } from "./ty
 let db: Database.Database | null = null;
 
 function dbPath(): string {
-  return process.env.DATABASE_PATH || path.join(process.cwd(), "data", "ue-tracker.db");
+  if (process.env.DATABASE_PATH) return process.env.DATABASE_PATH;
+  if (process.env.VERCEL) return path.join("/tmp", "ue-tracker.db");
+  return path.join(process.cwd(), "data", "ue-tracker.db");
 }
 
 export function getDb(): Database.Database {
