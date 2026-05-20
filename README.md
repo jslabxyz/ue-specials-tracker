@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# UE Specials Tracker
 
-## Getting Started
+Next.js dashboard for tracking Uber Eats **menu specials** (% off items) across Col'Cacchio and First Base stores. Scrapes consumer menu pages via [Firecrawl](https://firecrawl.dev) and stores promo history in SQLite.
 
-First, run the development server:
+## Quick start
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). On first run, the app seeds **47 stores** from `data/stores.seed.csv`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `FIRECRAWL_API_KEY` | For scraping on Vercel / without CLI | Get from [firecrawl.dev](https://firecrawl.dev) |
+| `DATABASE_PATH` | No | Default: `./data/ue-tracker.db` |
 
-## Learn More
+**Local dev:** If the [Firecrawl CLI](https://docs.firecrawl.dev/cli) is installed and authenticated (`firecrawl login`), scraping works without `FIRECRAWL_API_KEY`.
 
-To learn more about Next.js, take a look at the following resources:
+## Features
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Store dashboard** — search, filter by brand, links to Uber Eats menu and Manager offers
+- **Scrape specials** — per-store or batch; parses `% off` from scraped markdown
+- **Import CSVs** — upload Manager `all-stores` + optional `Store Groups` export (same merge logic as the Python script)
+- **Store detail** — latest promos and scrape history per location
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Data
 
-## Deploy on Vercel
+- Seed: `data/stores.seed.csv` (master registry, 47 stores)
+- Runtime DB: `data/ue-tracker.db` (gitignored)
+- Raw scrapes: `data/scrapes/*.md` (gitignored)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deploying to Vercel
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+SQLite does not persist on serverless. For production:
+
+1. Set `FIRECRAWL_API_KEY` in Vercel env vars
+2. Migrate to [Turso](https://turso.tech) or Postgres (schema in `src/lib/db.ts`)
+
+## Scripts
+
+```bash
+npm run dev      # development
+npm run build    # production build
+npm run start    # production server
+```
+
+## Related
+
+- Manager offers (campaigns): use the `uber-live-offers` skill / `~/uber_offers_snapshot/`
+- Merge script source: `~/.firecrawl/scratchpad/merge_ue_exports.py`
