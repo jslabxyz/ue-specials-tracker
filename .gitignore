@@ -40,13 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local data (keep seed CSV)
-/data/ue-tracker.db
-/data/ue-tracker.db-*
-/data/scrapes/
-
 # local data (keep stores.seed.csv tracked)
 data/ue-tracker.db
+data/ue-tracker.db-*
 data/scrapes/
 
 # cursor
